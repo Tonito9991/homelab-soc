@@ -1,0 +1,4 @@
+# Geheimnisse – niemals ins Repo
+wazuh/.env
+wazuh/config/wazuh_indexer_ssl_certs/
+wazuh/config/wazuh_indexer/internal_users.yml

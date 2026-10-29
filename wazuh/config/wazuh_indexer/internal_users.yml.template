@@ -1,0 +1,21 @@
+---
+# Benutzer der Wazuh-Datenbank (Indexer).
+# Vorlage: scripts/wazuh-setup.sh erzeugt daraus internal_users.yml mit den
+# Passwort-Hashes aus .env. Die Demo-Benutzer des Originals (kibanaro, logstash,
+# readall, snapshotrestore) sind absichtlich entfernt – ihre Passwörter sind öffentlich bekannt.
+
+_meta:
+  type: "internalusers"
+  config_version: 2
+
+admin:
+  hash: "__ADMIN_HASH__"
+  reserved: true
+  backend_roles:
+  - "admin"
+  description: "Admin user"
+
+kibanaserver:
+  hash: "__KIBANASERVER_HASH__"
+  reserved: true
+  description: "Wazuh dashboard server user"

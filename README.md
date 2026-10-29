@@ -47,7 +47,7 @@ Offene Punkte, die auf später verschoben sind: [TODO.md](TODO.md)
 | 1 | Hardware und Stack festlegen | dieses README | ✅ |
 | 2a | Armbian Debian 13 (current) auf dem Orange Pi installieren | [docs/01-orangepi-armbian.md](docs/01-orangepi-armbian.md) | ✅ |
 | 2b | Host absichern: SSH-Schlüssel, Firewall, Updates, Logs, Docker | [docs/02-host-vorbereitung.md](docs/02-host-vorbereitung.md) | ⏳ |
-| 3 | Wazuh starten: Zertifikate, Passwörter, Dashboard | – | |
+| 3 | Wazuh starten: Zertifikate, Passwörter, Dashboard | [docs/03-wazuh.md](docs/03-wazuh.md) | ⏳ |
 | 4 | Agents: Orange Pi, Acer, HP (+ Sysmon), Router | – | |
 | 5 | Erkennung + MITRE, Schwachstellen-Scan, Dateiüberwachung, CIS-Härtung | – | |
 | 6 | Shuffle: Alarme anreichern und benachrichtigen | – | |
