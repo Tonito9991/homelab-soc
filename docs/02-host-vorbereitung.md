@@ -312,7 +312,7 @@ sudo sysctl --system
 ✅ **Prüfung:**
 
 ```bash
-sysctl vm.max_map_count          # vm.max_map_count = 262144
+cat /proc/sys/vm/max_map_count    # 262144  (sysctl selbst liegt in /usr/sbin und braucht als normaler Benutzer sudo)
 ```
 
 ---
@@ -326,6 +326,6 @@ sysctl vm.max_map_count          # vm.max_map_count = 262144
 - [ ] `timedatectl` zeigt synchronisierte Zeit, Zeitzone Europe/Zurich
 - [ ] `findmnt /var/log` gibt nichts aus (Logs auf der SSD)
 - [ ] `docker run --rm hello-world` funktioniert
-- [ ] `sysctl vm.max_map_count` zeigt 262144
+- [ ] `cat /proc/sys/vm/max_map_count` zeigt 262144
 
 Weiter mit Schritt 3: Wazuh starten.
