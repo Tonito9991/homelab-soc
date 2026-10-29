@@ -49,13 +49,26 @@ ok "Passwörter gültig"
   || fail "vm.max_map_count ist zu klein (siehe docs/02-host-vorbereitung.md, Abschnitt 7)."
 
 # --- 2. Zertifikate -----------------------------------------------------------
-if [[ -f config/wazuh_indexer_ssl_certs/root-ca.pem ]]; then
+# Der Generator setzt den Zertifikats-Ordner auf "nur root" (chmod 500) –
+# deshalb wird mit sudo geprüft (fragt ggf. nach dem Passwort).
+CERT_DIR=config/wazuh_indexer_ssl_certs
+CERT_FILES=(root-ca.pem root-ca-manager.pem admin.pem admin-key.pem
+            wazuh.indexer.pem wazuh.indexer-key.pem wazuh.manager.pem wazuh.manager-key.pem
+            wazuh.dashboard.pem wazuh.dashboard-key.pem)
+certs_complete() {
+  local f
+  for f in "${CERT_FILES[@]}"; do
+    sudo test -f "$CERT_DIR/$f" || return 1
+  done
+}
+
+if certs_complete; then
   ok "Zertifikate vorhanden – werden nicht neu erzeugt"
 else
   info "Erzeuge Zertifikate"
   docker compose -f generate-indexer-certs.yml run --rm generator
-  [[ -f config/wazuh_indexer_ssl_certs/root-ca.pem ]] || fail "Zertifikate wurden nicht erzeugt."
-  ok "Zertifikate erzeugt in config/wazuh_indexer_ssl_certs/"
+  certs_complete || fail "Zertifikate unvollständig. Prüfen mit: sudo ls -l $CERT_DIR"
+  ok "Zertifikate erzeugt in $CERT_DIR/"
 fi
 
 # --- 3. internal_users.yml ----------------------------------------------------
