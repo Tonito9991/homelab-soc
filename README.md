@@ -40,6 +40,8 @@ Security Operations Center (SOC) für mein Homelab – zum **Schutz des Heimnetz
 
 ## Plan
 
+Offene Punkte, die auf später verschoben sind: [TODO.md](TODO.md)
+
 | Schritt | Inhalt | Doku | Status |
 |---|---|---|---|
 | 1 | Hardware und Stack festlegen | dieses README | ✅ |
