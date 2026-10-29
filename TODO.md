@@ -18,10 +18,16 @@ Offene Punkte, die wir bewusst auf später verschoben haben.
     ```
   - Danach erst Abschnitt 1.4: Passwort-Login und root-Login abschalten.
 - [ ] **Privaten SSH-Schlüssel sichern** (`~/.ssh/id_ed25519` auf dem Mac, z. B. im Passwort-Manager)
-- [ ] **Ungewollte Neustarts während Updates klären**
-  - Netzteil prüfen: mind. 5 V / 4 A USB-C, Original?
-  - Kühlkörper / Lüfter vorhanden?
-  - Nach Abschnitt 5 (Logs dauerhaft) mit `journalctl --list-boots` beobachten
+- [ ] **Netzteil ersetzen – Ursache der ungewollten Neustarts** ⚠️ wichtig
+  - Diagnose: Neustarts bei Volllast (Update, Start der Wazuh-Container). Log bricht abrupt ab,
+    kein Kernel-Panic, keine Überhitzung (≈54 °C) → Spannungseinbruch.
+  - Aktuell: Raspberry-Pi-4-Netzteil = 5,1 V / 3 A (15 W) → **zu schwach** für Orange Pi 5 Plus + NVMe.
+  - Lösung: offizielles Orange-Pi-Netzteil **USB-C 5 V / 4 A** (oder gleichwertig).
+  - Notlösung bis dahin (gilt bis zum nächsten Neustart):
+    ```bash
+    for p in /sys/devices/system/cpu/cpufreq/policy*; do echo 1416000 | sudo tee $p/scaling_max_freq; done
+    ```
+  - Danach mit `journalctl --list-boots` prüfen, dass keine ungewollten Neustarts mehr auftreten.
 - [ ] **Feste IP** für den Orange Pi im Router bzw. WLAN-Gerät reservieren (aktuell `192.168.2.3`)
 - [ ] **Netzwerk prüfen:** Sind Mac, HP und Acer im selben Netz wie der Orange Pi (`192.168.2.x`)?
   - Mac: `ipconfig getifaddr en0` · Windows: `ipconfig` · Linux: `ip -br a`
