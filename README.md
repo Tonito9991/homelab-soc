@@ -1,2 +1,54 @@
 # homelab-soc
-Homelab Security Operations Center
+
+Security Operations Center (SOC) für mein Homelab – zum **Schutz des Heimnetzes** und zum
+**Lernen, wie SOC-Arbeit funktioniert**. Alles mit kostenloser Open-Source-Software.
+
+## Architektur
+
+```
+                 ┌──────────────────────────────────────┐
+                 │  Orange Pi 5 Plus – SOC-Server (24/7) │
+                 │  Wazuh (SIEM/XDR) · Shuffle (SOAR)    │
+                 │  später: Suricata (IDS), DNS-Filter   │
+                 └──────▲──────────────▲──────────▲─────┘
+                        │ Logs/Alarme  │          │ Syslog (falls möglich)
+        ┌───────────────┴──────┐  ┌────┴─────────────┐  ┌──┴────────────────┐
+        │ HP (Windows)         │  │ Acer (Linux)     │  │ Sunrise Fiberbox 3│
+        │ Wazuh-Agent + Sysmon │  │ Wazuh-Agent      │  │ Router/WLAN       │
+        │ Analysten-Arbeitsplatz│ │ Übungsziel       │  │                   │
+        └──────────────────────┘  └──────────────────┘  └───────────────────┘
+```
+
+## Geräte
+
+| Gerät | Hardware | Betriebssystem | Rolle |
+|---|---|---|---|
+| Orange Pi 5 Plus | RK3588 (ARM64), 16 GB RAM, NVMe-SSD, 2× 2,5 GbE | Armbian (Ubuntu 24.04) | SOC-Server |
+| HP Notebook | x86, 32 GB RAM | Windows | Überwachtes Gerät, Arbeitsplatz, Übungs-VMs |
+| Acer Aspire E15 | i7-5500U, 8 GB RAM | Ubuntu 24.04 | Überwachtes Gerät, Übungsziel |
+| Sunrise Fiberbox 3 | – | – | Router/WLAN |
+
+## Entscheidungen
+
+| Thema | Entscheidung | Begründung |
+|---|---|---|
+| SIEM/XDR | Wazuh 4.14.8 (Docker, single-node) | ARM64-Images vorhanden, gute Endpoint-Überwachung, viele Anleitungen |
+| Netzwerk-IDS | Suricata (später) | ARM64-Image vorhanden, Wazuh hat fertige Regeln dafür |
+| SOAR / Benachrichtigung | Shuffle | Alarme anreichern und weiterleiten, ARM64-Images vorhanden |
+| Security Onion | nicht jetzt | läuft nicht auf ARM; ggf. später auf dem HP in einer VM |
+
+## Plan
+
+| Schritt | Inhalt | Doku | Status |
+|---|---|---|---|
+| 1 | Hardware und Stack festlegen | dieses README | ✅ |
+| 2a | Armbian auf dem Orange Pi installieren | [docs/01-orangepi-armbian.md](docs/01-orangepi-armbian.md) | ⏳ |
+| 2b | Docker und Systemeinstellungen | – | |
+| 3 | Wazuh starten: Zertifikate, Passwörter, Dashboard | – | |
+| 4 | Agents: Orange Pi, Acer, HP (+ Sysmon), Router | – | |
+| 5 | Erkennung + MITRE, Schwachstellen-Scan, Dateiüberwachung, CIS-Härtung | – | |
+| 6 | Shuffle: Alarme anreichern und benachrichtigen | – | |
+| 7 | Active Response: Angreifer-IPs automatisch sperren | – | |
+| 8 | Suricata und DNS-Filter | – | |
+| 9 | Absichern, Backups, Speicherdauer | – | |
+| 10 | Angriffe simulieren und im SOC nachverfolgen | – | |
