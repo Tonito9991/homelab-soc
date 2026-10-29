@@ -23,7 +23,7 @@ Security Operations Center (SOC) für mein Homelab – zum **Schutz des Heimnetz
 
 | Gerät | Hardware | Betriebssystem | Rolle |
 |---|---|---|---|
-| Orange Pi 5 Plus | RK3588 (ARM64), 16 GB RAM, NVMe-SSD, 2× 2,5 GbE | Armbian (Ubuntu 24.04) | SOC-Server |
+| Orange Pi 5 Plus | RK3588 (ARM64), 16 GB RAM, NVMe-SSD, 2× 2,5 GbE | Armbian (Debian 13 „Trixie“) | SOC-Server |
 | HP Notebook | x86, 32 GB RAM | Windows | Überwachtes Gerät, Arbeitsplatz, Übungs-VMs |
 | Acer Aspire E15 | i7-5500U, 8 GB RAM | Ubuntu 24.04 | Überwachtes Gerät, Übungsziel |
 | Sunrise Fiberbox 3 | – | – | Router/WLAN |
@@ -35,6 +35,7 @@ Security Operations Center (SOC) für mein Homelab – zum **Schutz des Heimnetz
 | SIEM/XDR | Wazuh 4.14.8 (Docker, single-node) | ARM64-Images vorhanden, gute Endpoint-Überwachung, viele Anleitungen |
 | Netzwerk-IDS | Suricata (später) | ARM64-Image vorhanden, Wazuh hat fertige Regeln dafür |
 | SOAR / Benachrichtigung | Shuffle | Alarme anreichern und weiterleiten, ARM64-Images vorhanden |
+| Betriebssystem SOC-Server | Armbian Debian 13 Minimal, Kernel „current“ | stabil, schlank, offiziell von Docker unterstützt |
 | Security Onion | nicht jetzt | läuft nicht auf ARM; ggf. später auf dem HP in einer VM |
 
 ## Plan

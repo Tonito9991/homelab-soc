@@ -1,6 +1,6 @@
 # Schritt 2a – Armbian auf dem Orange Pi 5 Plus installieren
 
-Ziel: Der Orange Pi läuft mit **Armbian (Ubuntu 24.04 „Noble“, Minimal/CLI)** von der
+Ziel: Der Orange Pi läuft mit **Armbian (Debian 13 „Trixie“, Minimal/CLI)** von der
 **NVMe-SSD**. Das ist die Basis für den Wazuh-Server.
 
 > ⚠️ **Die NVMe-SSD wird dabei komplett gelöscht.** Sichere vorher alles, was du vom
@@ -22,10 +22,14 @@ HP: Image auf SD-Karte  →  Orange Pi von SD starten  →  Ersteinrichtung
 ## 1. Image herunterladen und auf die SD-Karte schreiben (am HP)
 
 1. Seite <https://www.armbian.com/orange-pi-5-plus/> öffnen.
-2. Image wählen: **Ubuntu 24.04 (Noble) – Minimal / IOT**, Kernel **„current“**.
+2. Image wählen: **Debian 13 (Trixie) – Minimal / IOT**, Kernel **„current“**
+   (Datei endet auf `.img.xz`, ca. 250–300 MB).
    - Falls später Netzwerk oder SSD nicht funktionieren: dieselbe Variante mit Kernel **„vendor“** nehmen.
+   - Nicht nehmen: Desktop-Varianten (GNOME/XFCE/KDE), Kernel „edge“, Ubuntu 26.04 (noch zu neu).
 3. Auf die SD-Karte schreiben, entweder mit dem **Armbian Imager** (von armbian.com) oder mit
-   **balenaEtcher** (kann `.img.xz` direkt schreiben, nicht vorher entpacken nötig).
+   **balenaEtcher** (kann `.img.xz` direkt schreiben, nicht entpacken).
+   Bei der Zielauswahl unbedingt die **SD-Karte** wählen, nicht die Festplatte des HP.
+   Meldet Windows danach „Datenträger formatieren?“ → **Abbrechen**.
 
 ## 2. Orange Pi von der SD-Karte starten
 
