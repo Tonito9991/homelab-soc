@@ -43,7 +43,7 @@ Security Operations Center (SOC) für mein Homelab – zum **Schutz des Heimnetz
 | Schritt | Inhalt | Doku | Status |
 |---|---|---|---|
 | 1 | Hardware und Stack festlegen | dieses README | ✅ |
-| 2a | Armbian auf dem Orange Pi installieren | [docs/01-orangepi-armbian.md](docs/01-orangepi-armbian.md) | ⏳ |
+| 2a | Armbian Debian 13 (current) auf dem Orange Pi installieren | [docs/01-orangepi-armbian.md](docs/01-orangepi-armbian.md) | ⏳ |
 | 2b | Docker und Systemeinstellungen | – | |
 | 3 | Wazuh starten: Zertifikate, Passwörter, Dashboard | – | |
 | 4 | Agents: Orange Pi, Acer, HP (+ Sysmon), Router | – | |
