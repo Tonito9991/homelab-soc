@@ -6,3 +6,5 @@ wazuh/config/wazuh_cluster/wazuh_manager.local.conf
 shuffle/.env
 shuffle/shuffle-apps/
 shuffle/shuffle-files/
+suricata/.env
+adguard/.env
