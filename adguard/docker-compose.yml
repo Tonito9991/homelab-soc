@@ -1,0 +1,23 @@
+# AdGuard Home (DNS-Filter) für das Homelab-SOC (Orange Pi 5 Plus, ARM64)
+#
+# - blockiert Werbung, Tracker und bekannte Schad-/Phishing-Domains für alle Geräte,
+#   die den Orange Pi als DNS-Server benutzen
+# - schreibt jede DNS-Anfrage in querylog.json → der Wazuh-Agent liest sie mit
+#
+# Start: siehe docs/08-suricata-dns.md
+
+name: adguard
+
+services:
+  adguardhome:
+    image: adguard/adguardhome:${ADGUARD_VERSION}
+    container_name: adguardhome
+    ports:
+      - "53:53/tcp"       # DNS
+      - "53:53/udp"       # DNS
+      - "3000:3000/tcp"   # Einrichtungs-Assistent (nur beim ersten Start)
+      - "8080:80/tcp"     # Weboberfläche: http://<IP>:8080
+    volumes:
+      - /srv/adguardhome/work:/opt/adguardhome/work   # Daten inkl. data/querylog.json
+      - /srv/adguardhome/conf:/opt/adguardhome/conf   # AdGuardHome.yaml
+    restart: unless-stopped

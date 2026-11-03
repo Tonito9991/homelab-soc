@@ -80,3 +80,64 @@
   </rule>
 
 </group>
+
+<!--
+  Schritt 8: Netzwerk (Suricata) und DNS (AdGuard Home)
+-->
+<group name="local,homelab,network,">
+
+  <!--
+    100200 / 100201 – Suricata-Alarme nach ihrer Schwere einstufen.
+    Basis: 86601 "Suricata: Alert" hat für ALLE Suricata-Alarme Level 3.
+    Suricata-Schwere: 1 = hoch, 2 = mittel, 3 = niedrig.
+  -->
+  <rule id="100200" level="10">
+    <if_sid>86601</if_sid>
+    <field name="alert.severity">^1$</field>
+    <description>Suricata (hoch): $(alert.signature) – $(src_ip) → $(dest_ip)</description>
+    <group>ids,</group>
+  </rule>
+
+  <rule id="100201" level="7">
+    <if_sid>86601</if_sid>
+    <field name="alert.severity">^2$</field>
+    <description>Suricata (mittel): $(alert.signature) – $(src_ip) → $(dest_ip)</description>
+    <group>ids,</group>
+  </rule>
+
+  <!--
+    100300 – Jede DNS-Anfrage aus dem AdGuard-Querylog (Level 0 = nur Grundlage für weitere Regeln).
+    Das Feld log_source setzt der Wazuh-Agent (agent-groups/soc-server/agent.conf).
+    AdGuard-Felder: QH = angefragte Domain, IP = Gerät, Result.IsFiltered / Result.Reason.
+  -->
+  <rule id="100300" level="0">
+    <decoded_as>json</decoded_as>
+    <field name="log_source">^adguard$</field>
+    <description>AdGuard: DNS-Anfrage $(QH) von $(IP)</description>
+    <group>dns,adguard,</group>
+  </rule>
+
+  <!-- 100301 – Domain wurde von einer Filterliste blockiert (Werbung, Tracker …) -->
+  <rule id="100301" level="3">
+    <if_sid>100300</if_sid>
+    <field name="Result.IsFiltered">^true$</field>
+    <description>AdGuard: Domain blockiert: $(QH) (Gerät $(IP))</description>
+    <group>dns,adguard,</group>
+  </rule>
+
+  <!--
+    100302 – Blockiert durch "Browsing security" (bekannte Phishing-/Schadsoftware-Domain).
+    Result.Reason 4 = FilteredSafeBrowsing. Bitte mit einem echten Logeintrag im
+    Ruleset test prüfen (AdGuard kann die Nummerierung ändern).
+  -->
+  <rule id="100302" level="10">
+    <if_sid>100301</if_sid>
+    <field name="Result.Reason">^4$</field>
+    <description>AdGuard: gefährliche Domain (Phishing/Malware) blockiert: $(QH) (Gerät $(IP))</description>
+    <mitre>
+      <id>T1566</id>
+    </mitre>
+    <group>dns,adguard,</group>
+  </rule>
+
+</group>

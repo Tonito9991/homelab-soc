@@ -37,7 +37,8 @@ Offene Punkte, die wir bewusst auf später verschoben haben.
 ## Netzwerk
 
 - [ ] **Sunrise Fiberbox 3:** In der Weboberfläche nachsehen, ob sie Logs per Syslog an einen externen Server senden kann
-- [ ] **Switch mit Port-Spiegelung** für Suricata nötig? Klären, wenn Schritt 8 (Suricata) ansteht
+- [x] **Switch mit Port-Spiegelung:** keiner vorhanden → Suricata überwacht die LAN-Karte des Orange Pi, AdGuard Home liefert die DNS-Sicht aufs ganze Netz (Schritt 8). Später optional nachrüsten (zweiter LAN-Port).
+- [ ] **Router-DHCP auf AdGuard umstellen** (alle Geräte nutzen `192.168.2.3` als DNS) – erst wenn der Orange Pi mit neuem Netzteil stabil läuft
 
 ## Für Schritt 9 (Absichern)
 

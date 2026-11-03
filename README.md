@@ -9,7 +9,7 @@ Security Operations Center (SOC) für mein Homelab – zum **Schutz des Heimnetz
                  ┌──────────────────────────────────────┐
                  │  Orange Pi 5 Plus – SOC-Server (24/7) │
                  │  Wazuh (SIEM/XDR) · Shuffle (SOAR)    │
-                 │  später: Suricata (IDS), DNS-Filter   │
+                 │  Suricata (IDS) · AdGuard Home (DNS)  │
                  └──────▲──────────────▲──────────▲─────┘
                         │ Logs/Alarme  │          │ Syslog (falls möglich)
         ┌───────────────┴──────┐  ┌────┴─────────────┐  ┌──┴────────────────┐
@@ -33,7 +33,8 @@ Security Operations Center (SOC) für mein Homelab – zum **Schutz des Heimnetz
 | Thema | Entscheidung | Begründung |
 |---|---|---|
 | SIEM/XDR | Wazuh 4.14.8 (Docker, single-node) | ARM64-Images vorhanden, gute Endpoint-Überwachung, viele Anleitungen |
-| Netzwerk-IDS | Suricata (später) | ARM64-Image vorhanden, Wazuh hat fertige Regeln dafür |
+| Netzwerk-IDS | Suricata 8.0 (jasonish/suricata) auf der LAN-Karte des Orange Pi | ARM64-Image vorhanden, Wazuh hat fertige Regeln dafür; ohne Port-Spiegelung sieht es den Verkehr von/zum Orange Pi |
+| DNS-Filter | AdGuard Home | blockiert Werbung/Phishing für alle Geräte, Querylog als JSON → Wazuh sieht jede DNS-Anfrage |
 | SOAR / Benachrichtigung | Shuffle → Telegram | Alarme anreichern und weiterleiten, ARM64-Images vorhanden (ohne `shuffle-security`, nur x86) |
 | Betriebssystem SOC-Server | Armbian Debian 13 Minimal, Kernel „current“ | stabil, schlank, offiziell von Docker unterstützt |
 | Security Onion | nicht jetzt | läuft nicht auf ARM; ggf. später auf dem HP in einer VM |
@@ -52,6 +53,6 @@ Offene Punkte, die auf später verschoben sind: [TODO.md](TODO.md)
 | 5 | Erkennung + MITRE, Schwachstellen-Scan, Dateiüberwachung, CIS-Härtung, eigene Regeln | [docs/05-erkennung.md](docs/05-erkennung.md) | 📝 vorbereitet |
 | 6 | Shuffle: Alarme anreichern und per Telegram benachrichtigen | [docs/06-shuffle.md](docs/06-shuffle.md) | 📝 vorbereitet |
 | 7 | Active Response: Angreifer-IPs automatisch sperren | [docs/07-active-response.md](docs/07-active-response.md) | 📝 vorbereitet |
-| 8 | Suricata und DNS-Filter | – | |
+| 8 | Suricata und DNS-Filter (AdGuard Home) | [docs/08-suricata-dns.md](docs/08-suricata-dns.md) | 📝 vorbereitet |
 | 9 | Absichern, Backups, Speicherdauer | – | |
 | 10 | Angriffe simulieren und im SOC nachverfolgen | – | |

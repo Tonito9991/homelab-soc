@@ -1,0 +1,31 @@
+# Suricata (Netzwerk-IDS) für das Homelab-SOC (Orange Pi 5 Plus, ARM64)
+#
+# Image: jasonish/suricata (offizielles Community-Image des Suricata-Entwicklers Jason Ish)
+# - läuft im Host-Netzwerk, um die Netzwerkkarte direkt mitzulesen (passiv, blockiert nichts)
+# - Logs landen in /var/log/suricata auf dem Host → der Wazuh-Agent liest eve.json
+#
+# Start: siehe docs/08-suricata-dns.md
+
+name: suricata
+
+services:
+  suricata:
+    image: jasonish/suricata:${SURICATA_VERSION}
+    container_name: suricata
+    network_mode: host
+    cap_add:
+      - net_admin
+      - net_raw
+      - sys_nice
+    command: ["-i", "${SURICATA_INTERFACE}"]
+    environment:
+      - TZ=Europe/Zurich
+    volumes:
+      - /var/log/suricata:/var/log/suricata   # eve.json, fast.log, suricata.log
+      - suricata-lib:/var/lib/suricata        # Regeln (suricata-update)
+      - suricata-etc:/etc/suricata            # Konfiguration (beim ersten Start befüllt)
+    restart: unless-stopped
+
+volumes:
+  suricata-lib:
+  suricata-etc:
