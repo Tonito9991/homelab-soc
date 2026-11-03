@@ -1,0 +1,13 @@
+ncat:red
+nc:red
+nc.openbsd:red
+nc.traditional:red
+netcat:red
+socat:red
+nmap:red
+masscan:red
+hydra:red
+john:red
+tcpdump:orange
+wireshark:orange
+tshark:orange

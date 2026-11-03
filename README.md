@@ -49,7 +49,7 @@ Offene Punkte, die auf später verschoben sind: [TODO.md](TODO.md)
 | 2b | Host absichern: SSH-Schlüssel, Firewall, Updates, Logs, Docker | [docs/02-host-vorbereitung.md](docs/02-host-vorbereitung.md) | ⏳ |
 | 3 | Wazuh starten: Zertifikate, Passwörter, Dashboard | [docs/03-wazuh.md](docs/03-wazuh.md) | ⏳ |
 | 4 | Agents: Orange Pi, Acer, HP (+ Sysmon), Router | [docs/04-agents.md](docs/04-agents.md) | 📝 vorbereitet |
-| 5 | Erkennung + MITRE, Schwachstellen-Scan, Dateiüberwachung, CIS-Härtung | – | |
+| 5 | Erkennung + MITRE, Schwachstellen-Scan, Dateiüberwachung, CIS-Härtung, eigene Regeln | [docs/05-erkennung.md](docs/05-erkennung.md) | 📝 vorbereitet |
 | 6 | Shuffle: Alarme anreichern und benachrichtigen | – | |
 | 7 | Active Response: Angreifer-IPs automatisch sperren | – | |
 | 8 | Suricata und DNS-Filter | – | |

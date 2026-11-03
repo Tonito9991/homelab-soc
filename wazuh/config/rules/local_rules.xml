@@ -1,0 +1,82 @@
+<!--
+  Eigene Erkennungsregeln für das Homelab-SOC (Schritt 5).
+
+  - Diese Datei ist die einzige Quelle für eigene Regeln. Änderungen im Dashboard-Editor
+    werden beim nächsten Neustart des Managers überschrieben.
+  - Eigene Regeln verwenden IDs ab 100000.
+  - Vor dem Einspielen testen: Dashboard → Server management → Ruleset test
+  - Einspielen:  git pull && docker compose restart wazuh.manager
+-->
+
+<group name="local,homelab,">
+
+  <!--
+    100100 – Erfolgreicher SSH-Login von außerhalb des Heimnetzes.
+    Basis: 5715 "sshd: authentication success" (Level 3).
+    Im Heimnetz ist ein Login normal; von einer fremden IP ist er verdächtig.
+  -->
+  <rule id="100100" level="10">
+    <if_sid>5715</if_sid>
+    <srcip>!192.168.0.0/16</srcip>
+    <description>SSH-Login erfolgreich von einer IP außerhalb des Heimnetzes: $(srcip) (Benutzer $(dstuser))</description>
+    <mitre>
+      <id>T1078</id>
+    </mitre>
+    <group>authentication_success,</group>
+  </rule>
+
+  <!--
+    100110 – whoami unter Windows ausgeführt (Sysmon Ereignis 1).
+    Angreifer prüfen nach einem Einbruch oft als Erstes, mit welchen Rechten sie arbeiten.
+  -->
+  <rule id="100110" level="6">
+    <if_group>sysmon_event1</if_group>
+    <field name="win.eventdata.image" type="pcre2">(?i)\\whoami\.exe$</field>
+    <description>Windows: whoami ausgeführt von $(win.eventdata.user) – Erkundung des eigenen Benutzers</description>
+    <mitre>
+      <id>T1033</id>
+    </mitre>
+  </rule>
+
+  <!--
+    100120 – Verdächtiges Programm unter Linux ausgeführt (auditd).
+    Basis: 80792 "Audit: Command" (auditd-Schlüssel audit-wazuh-c).
+    Die Programme stehen in config/lists/suspicious-programs mit Wert "red".
+  -->
+  <rule id="100120" level="12">
+    <if_sid>80792</if_sid>
+    <list field="audit.command" lookup="match_key_value" check_value="red">etc/lists/suspicious-programs</list>
+    <description>Linux: verdächtiges Programm ausgeführt: $(audit.command) (Benutzer-ID $(audit.auid))</description>
+    <mitre>
+      <id>T1059</id>
+    </mitre>
+    <group>audit_command,</group>
+  </rule>
+
+  <!--
+    100130 – SSH-Schlüssel (authorized_keys) hinzugefügt oder geändert.
+    Ein neuer Schlüssel ist ein dauerhafter Zugang zum System – klassische Persistenz.
+  -->
+  <rule id="100130" level="10">
+    <if_group>syscheck</if_group>
+    <field name="file">authorized_keys$</field>
+    <description>SSH-Schlüsseldatei verändert: $(file) – neuer dauerhafter Zugang?</description>
+    <mitre>
+      <id>T1098.004</id>
+    </mitre>
+  </rule>
+
+  <!--
+    100140 – Datei im Windows-Autostart-Ordner angelegt oder geändert.
+    Programme dort starten bei jeder Anmeldung automatisch – beliebt für Persistenz.
+  -->
+  <rule id="100140" level="10">
+    <if_group>syscheck</if_group>
+    <field name="file" type="pcre2">(?i)\\Start Menu\\Programs\\Startup\\</field>
+    <description>Windows: Datei im Autostart-Ordner: $(file)</description>
+    <mitre>
+      <id>T1547.001</id>
+    </mitre>
+  </rule>
+
+</group>
