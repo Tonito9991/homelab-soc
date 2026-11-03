@@ -39,6 +39,15 @@ Offene Punkte, die wir bewusst auf später verschoben haben.
 - [ ] **Sunrise Fiberbox 3:** In der Weboberfläche nachsehen, ob sie Logs per Syslog an einen externen Server senden kann
 - [ ] **Switch mit Port-Spiegelung** für Suricata nötig? Klären, wenn Schritt 8 (Suricata) ansteht
 
+## Für Schritt 9 (Absichern)
+
+- [ ] **Agent-Anmeldung mit Passwort schützen:** Aktuell kann sich jedes Gerät im Heimnetz als
+  Agent anmelden (Port 1515). In `wazuh_manager.conf` `<use_password>yes</use_password>` setzen,
+  Passwort in `/var/ossec/etc/authd.pass` im Manager hinterlegen, Agents mit
+  `WAZUH_REGISTRATION_PASSWORD` installieren.
+- [ ] **Cluster-Key ändern:** `<key>` im `<cluster>`-Block von `wazuh_manager.conf` ist der
+  öffentlich bekannte Beispielwert (Cluster ist deaktiviert, trotzdem sauber ersetzen).
+
 ## Entscheidungen
 
 - [ ] **Endkanal für Shuffle-Benachrichtigungen:** Telegram, E-Mail oder Discord?
