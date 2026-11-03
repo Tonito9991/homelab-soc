@@ -5,7 +5,7 @@
     werden beim nächsten Neustart des Managers überschrieben.
   - Eigene Regeln verwenden IDs ab 100000.
   - Vor dem Einspielen testen: Dashboard → Server management → Ruleset test
-  - Einspielen:  git pull && docker compose restart wazuh.manager
+  - Einspielen:  git pull && ./scripts/apply-config.sh
 -->
 
 <group name="local,homelab,">

@@ -52,6 +52,8 @@ wazuh/
 ├── generate-indexer-certs.yml          erzeugt die TLS-Zertifikate
 ├── .env.example                        Vorlage für Version, RAM und Passwörter
 ├── scripts/wazuh-setup.sh              erster Start (prüft, erzeugt, startet)
+├── scripts/apply-config.sh             Änderungen aus Repo / .env einspielen
+├── scripts/render-config.sh            setzt die Manager-Konfiguration zusammen (wird automatisch aufgerufen)
 └── config/
     ├── certs.yml                       welche Zertifikate erzeugt werden
     ├── wazuh_cluster/wazuh_manager.conf          Manager-Konfiguration (ossec.conf)
@@ -107,7 +109,7 @@ Das Script
 1. prüft die Passwörter in `.env` (und bricht mit einer klaren Meldung ab, wenn etwas nicht passt),
 2. erzeugt die TLS-Zertifikate in `config/wazuh_indexer_ssl_certs/`,
 3. erzeugt `config/wazuh_indexer/internal_users.yml` mit den verschlüsselten Passwörtern (Hashes),
-4. startet die Container mit `docker compose up -d`.
+4. erzeugt die Manager-Konfiguration (`wazuh_manager.local.conf`) und startet die Container.
 
 Beim ersten Mal werden die Images heruntergeladen (ca. 2–3 GB) – das dauert je nach
 Internetverbindung einige Minuten.
@@ -166,7 +168,7 @@ docker compose logs wazuh.indexer | tail -50
 
 - `max virtual memory areas vm.max_map_count [65530] is too low` →
   [Schritt 2b, Abschnitt 7](02-host-vorbereitung.md#7-kernel-einstellung-für-wazuh) nachholen.
-- `OutOfMemoryError` → in `.env` `INDEXER_HEAP` prüfen (2g), `docker compose up -d`.
+- `OutOfMemoryError` → in `.env` `INDEXER_HEAP` prüfen (2g), `./scripts/apply-config.sh`.
 
 ### Dashboard: „Invalid username or password“ oder „not ready“
 
@@ -240,4 +242,5 @@ allein reicht dann nicht:
 | `docker compose restart` | alle Container neu starten |
 | `docker compose down` | stoppen (Daten bleiben erhalten) |
 | `docker compose up -d` | starten |
+| `./scripts/apply-config.sh` | Änderungen aus dem Repo (nach `git pull`) oder aus `.env` einspielen |
 | `docker stats --no-stream` | CPU/RAM pro Container |

@@ -35,7 +35,7 @@ Auf dem Orange Pi:
 ```bash
 cd ~/homelab-soc && git pull
 cd wazuh
-docker compose up -d                # übernimmt die neuen Einbindungen (Container wird neu erstellt)
+./scripts/apply-config.sh          # Manager-Konfiguration, Regeln und Listen einspielen
 ./scripts/agent-groups.sh           # verteilt die neuen agent.conf an die Agents
 ```
 
@@ -322,7 +322,7 @@ nächsten Neustart überschrieben.
 1. Im Dashboard ein passendes Ereignis suchen und seine **Felder** ansehen.
 2. Regel in `local_rules.xml` schreiben (am Mac im Repo oder direkt auf dem Orange Pi).
 3. Im **Ruleset test** mit einer echten Logzeile prüfen, dass die Regel greift.
-4. Committen, auf dem Orange Pi `git pull` und `docker compose restart wazuh.manager`.
+4. Committen, auf dem Orange Pi `git pull` und `./scripts/apply-config.sh`.
 5. Im Dashboard prüfen, dass der Alarm erscheint.
 
 ### Übung: Einen Fehlalarm stummschalten (Tuning)
@@ -378,7 +378,7 @@ docker compose logs wazuh.manager | grep -iE "error|critical" | tail -20
 ```
 
 Die Meldung nennt Datei und Regel-ID. Fehler im Repo korrigieren, `git pull`,
-`docker compose restart wazuh.manager`.
+`./scripts/apply-config.sh`.
 
 ### Eigene Regel greift nicht
 

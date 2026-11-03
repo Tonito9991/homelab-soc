@@ -34,7 +34,7 @@ Security Operations Center (SOC) für mein Homelab – zum **Schutz des Heimnetz
 |---|---|---|
 | SIEM/XDR | Wazuh 4.14.8 (Docker, single-node) | ARM64-Images vorhanden, gute Endpoint-Überwachung, viele Anleitungen |
 | Netzwerk-IDS | Suricata (später) | ARM64-Image vorhanden, Wazuh hat fertige Regeln dafür |
-| SOAR / Benachrichtigung | Shuffle | Alarme anreichern und weiterleiten, ARM64-Images vorhanden |
+| SOAR / Benachrichtigung | Shuffle → Telegram | Alarme anreichern und weiterleiten, ARM64-Images vorhanden (ohne `shuffle-security`, nur x86) |
 | Betriebssystem SOC-Server | Armbian Debian 13 Minimal, Kernel „current“ | stabil, schlank, offiziell von Docker unterstützt |
 | Security Onion | nicht jetzt | läuft nicht auf ARM; ggf. später auf dem HP in einer VM |
 
@@ -50,7 +50,7 @@ Offene Punkte, die auf später verschoben sind: [TODO.md](TODO.md)
 | 3 | Wazuh starten: Zertifikate, Passwörter, Dashboard | [docs/03-wazuh.md](docs/03-wazuh.md) | ⏳ |
 | 4 | Agents: Orange Pi, Acer, HP (+ Sysmon), Router | [docs/04-agents.md](docs/04-agents.md) | 📝 vorbereitet |
 | 5 | Erkennung + MITRE, Schwachstellen-Scan, Dateiüberwachung, CIS-Härtung, eigene Regeln | [docs/05-erkennung.md](docs/05-erkennung.md) | 📝 vorbereitet |
-| 6 | Shuffle: Alarme anreichern und benachrichtigen | – | |
+| 6 | Shuffle: Alarme anreichern und per Telegram benachrichtigen | [docs/06-shuffle.md](docs/06-shuffle.md) | 📝 vorbereitet |
 | 7 | Active Response: Angreifer-IPs automatisch sperren | – | |
 | 8 | Suricata und DNS-Filter | – | |
 | 9 | Absichern, Backups, Speicherdauer | – | |

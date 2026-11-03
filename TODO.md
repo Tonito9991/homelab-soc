@@ -50,5 +50,5 @@ Offene Punkte, die wir bewusst auf später verschoben haben.
 
 ## Entscheidungen
 
-- [ ] **Endkanal für Shuffle-Benachrichtigungen:** Telegram, E-Mail oder Discord?
+- [x] **Endkanal für Shuffle-Benachrichtigungen:** Telegram (Standard in Schritt 6). E-Mail oder Discord wären nur eine andere Aktion am Ende des Workflows.
 - [ ] **HP:** Windows 10 oder 11? (wichtig für Wazuh-Agent + Sysmon)

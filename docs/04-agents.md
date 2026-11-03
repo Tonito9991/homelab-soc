@@ -290,11 +290,11 @@ einen **Syslog-Server** senden kann – in der Weboberfläche nach „Syslog“ 
 2. In `wazuh/config/wazuh_cluster/wazuh_manager.conf` den Block
    `<connection>syslog</connection>` einkommentieren und bei `allowed-ips` die IP des
    Routers eintragen.
-3. Manager neu starten:
+3. Einspielen:
 
    ```bash
    cd ~/homelab-soc/wazuh
-   docker compose restart wazuh.manager
+   ./scripts/apply-config.sh
    ```
 
 Hinweis: Hängt der Orange Pi hinter einem zweiten Router (eigenes Netz `192.168.2.x`),

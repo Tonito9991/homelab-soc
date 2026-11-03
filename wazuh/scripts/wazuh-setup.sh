@@ -96,6 +96,9 @@ chmod 644 config/wazuh_indexer/internal_users.yml
 ok "config/wazuh_indexer/internal_users.yml erzeugt"
 
 # --- 4. Starten ---------------------------------------------------------------
+info "Erzeuge Manager-Konfiguration"
+./scripts/render-config.sh
+
 info "Starte Wazuh"
 docker compose up -d
 
