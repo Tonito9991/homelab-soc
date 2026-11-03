@@ -4,6 +4,7 @@
 #
 #   SHUFFLE_HOOK_URL     → Integration Wazuh → Shuffle (Schritt 6), nur wenn gesetzt
 #   SHUFFLE_ALERT_LEVEL  → ab welchem Level Alarme an Shuffle gehen (Standard 10)
+#   AR_WHITELIST         → IPs/Netze, die Active Response nie sperrt (Schritt 7)
 #
 # Wird von wazuh-setup.sh und apply-config.sh aufgerufen.
 set -euo pipefail
@@ -28,6 +29,20 @@ fi
 {
   echo "<!-- AUTOMATISCH ERZEUGT von scripts/render-config.sh – nicht bearbeiten, Änderungen in wazuh_manager.conf -->"
   cat "$src"
+
+  if [[ -n ${AR_WHITELIST:-} ]]; then
+    echo ""
+    echo "<!-- Schritt 7: diese IPs werden von Active Response nie gesperrt (AR_WHITELIST) -->"
+    echo "<ossec_config>"
+    echo "  <global>"
+    for ip in $AR_WHITELIST; do
+      [[ $ip =~ ^[0-9]{1,3}(\.[0-9]{1,3}){3}(/[0-9]{1,2})?$ ]] \
+        || { echo "FEHLER: AR_WHITELIST enthält keine gültige IP/CIDR: $ip" >&2; exit 1; }
+      echo "    <white_list>${ip}</white_list>"
+    done
+    echo "  </global>"
+    echo "</ossec_config>"
+  fi
 
   if [[ -n ${SHUFFLE_HOOK_URL:-} ]]; then
     [[ $SHUFFLE_HOOK_URL =~ ^https?://[A-Za-z0-9._:/-]+$ ]] \

@@ -51,7 +51,7 @@ Offene Punkte, die auf später verschoben sind: [TODO.md](TODO.md)
 | 4 | Agents: Orange Pi, Acer, HP (+ Sysmon), Router | [docs/04-agents.md](docs/04-agents.md) | 📝 vorbereitet |
 | 5 | Erkennung + MITRE, Schwachstellen-Scan, Dateiüberwachung, CIS-Härtung, eigene Regeln | [docs/05-erkennung.md](docs/05-erkennung.md) | 📝 vorbereitet |
 | 6 | Shuffle: Alarme anreichern und per Telegram benachrichtigen | [docs/06-shuffle.md](docs/06-shuffle.md) | 📝 vorbereitet |
-| 7 | Active Response: Angreifer-IPs automatisch sperren | – | |
+| 7 | Active Response: Angreifer-IPs automatisch sperren | [docs/07-active-response.md](docs/07-active-response.md) | 📝 vorbereitet |
 | 8 | Suricata und DNS-Filter | – | |
 | 9 | Absichern, Backups, Speicherdauer | – | |
 | 10 | Angriffe simulieren und im SOC nachverfolgen | – | |
