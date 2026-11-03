@@ -121,6 +121,10 @@ sudo WAZUH_MANAGER="192.168.2.3" \
      WAZUH_AGENT_GROUP="linux" \
      apt install -y wazuh-agent=4.14.8-1
 
+# Ist in Schritt 9 ein Anmelde-Passwort aktiviert (ENROLLMENT_PASSWORD), oben zusätzlich
+#   WAZUH_REGISTRATION_PASSWORD="<passwort>" \
+# vor "apt install" angeben.
+
 # Version festhalten, damit apt den Agent nicht ungewollt aktualisiert
 sudo apt-mark hold wazuh-agent
 
@@ -204,6 +208,7 @@ Start-Process msiexec.exe -Wait -ArgumentList @(
   "WAZUH_MANAGER=192.168.2.3",
   "WAZUH_AGENT_NAME=hp-win",
   "WAZUH_AGENT_GROUP=windows"
+  # Mit Anmelde-Passwort aus Schritt 9 zusätzlich:  "WAZUH_REGISTRATION_PASSWORD=<passwort>"
 )
 
 NET START WazuhSvc

@@ -162,7 +162,19 @@ Am Mac im Browser: **`http://192.168.2.3:3000`**
 | Benutzer | Benutzername + **starkes Passwort** (Passwort-Manager) |
 
 Danach ist AdGuard Home unter **`http://192.168.2.3:8080`** erreichbar
-(Port 3000 wird nicht mehr gebraucht: `sudo ufw deny 3000/tcp` ist optional).
+(Port 3000 wird nicht mehr gebraucht.)
+
+Den Einrichtungs-Port danach schließen – **nicht** mit ufw (Docker-Ports umgehen ufw),
+sondern in `adguard/docker-compose.yml` die Zeile `- "3000:3000/tcp"` mit `#` auskommentieren:
+
+```bash
+cd ~/homelab-soc/adguard
+sed -i 's|^\(\s*\)- "3000:3000/tcp"|\1# - "3000:3000/tcp"|' docker-compose.yml
+docker compose up -d
+```
+
+(Diese Änderung gilt nur lokal auf dem Orange Pi. Bei `git pull` meldet Git dann eine lokale
+Änderung – mit `git checkout adguard/docker-compose.yml` zurücksetzen, pullen, erneut auskommentieren.)
 
 ### Empfohlene Einstellungen
 

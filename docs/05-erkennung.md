@@ -42,7 +42,7 @@ cd wazuh
 ✅ **Prüfung:**
 
 ```bash
-docker compose exec wazuh.manager grep -c "<rule id" /var/ossec/etc/rules/local_rules.xml   # 5 (ab Schritt 8: 10)
+docker compose exec wazuh.manager grep -c "<rule id" /var/ossec/etc/rules/local_rules.xml   # mindestens 5 (kommt mit späteren Schritten dazu)
 docker compose logs wazuh.manager | grep -iE "error|critical" | tail -5                      # nichts Neues
 ```
 

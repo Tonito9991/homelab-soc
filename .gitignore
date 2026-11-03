@@ -8,3 +8,4 @@ shuffle/shuffle-apps/
 shuffle/shuffle-files/
 suricata/.env
 adguard/.env
+wazuh/config/wazuh_cluster/authd.pass

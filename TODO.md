@@ -40,14 +40,15 @@ Offene Punkte, die wir bewusst auf später verschoben haben.
 - [x] **Switch mit Port-Spiegelung:** keiner vorhanden → Suricata überwacht die LAN-Karte des Orange Pi, AdGuard Home liefert die DNS-Sicht aufs ganze Netz (Schritt 8). Später optional nachrüsten (zweiter LAN-Port).
 - [ ] **Router-DHCP auf AdGuard umstellen** (alle Geräte nutzen `192.168.2.3` als DNS) – erst wenn der Orange Pi mit neuem Netzteil stabil läuft
 
-## Für Schritt 9 (Absichern)
+## Für Schritt 9 (Absichern) – vorbereitet in [docs/09-absichern-backup.md](docs/09-absichern-backup.md)
 
-- [ ] **Agent-Anmeldung mit Passwort schützen:** Aktuell kann sich jedes Gerät im Heimnetz als
-  Agent anmelden (Port 1515). In `wazuh_manager.conf` `<use_password>yes</use_password>` setzen,
-  Passwort in `/var/ossec/etc/authd.pass` im Manager hinterlegen, Agents mit
-  `WAZUH_REGISTRATION_PASSWORD` installieren.
-- [ ] **Cluster-Key ändern:** `<key>` im `<cluster>`-Block von `wazuh_manager.conf` ist der
-  öffentlich bekannte Beispielwert (Cluster ist deaktiviert, trotzdem sauber ersetzen).
+- [ ] **Agent-Anmeldung mit Passwort:** `ENROLLMENT_PASSWORD` in `wazuh/.env` setzen,
+  `./scripts/apply-config.sh` (Abschnitt 9.4.2)
+- [ ] **Cluster-Key ersetzen:** passiert automatisch beim nächsten `apply-config.sh` (9.4.3)
+- [ ] **Speicherdauer:** `./scripts/retention-policy.sh` ausführen (9.1)
+- [ ] **Backups:** `sudo ./scripts/backup.sh --install-timer`, erstes Backup auf den Mac (9.2)
+- [ ] **AdGuard-Einrichtungsport 3000** nach der Einrichtung auskommentieren (Schritt 8.2)
+- [ ] **Router prüfen:** keine Portweiterleitung auf den Orange Pi, UPnP aus (9.4.5)
 
 ## Entscheidungen
 

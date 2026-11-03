@@ -82,6 +82,25 @@
 </group>
 
 <!--
+  Schritt 9: Das SOC überwacht sich selbst
+-->
+<group name="local,homelab,soc_health,">
+
+  <!--
+    100400 – Festplatte über 90 % belegt (auf jedem Linux-Agent).
+    Basis: 530 = Ausgabe von Befehlen, die der Agent regelmäßig ausführt (hier "df -P", alle 6 Min.).
+    Wazuh selbst meldet erst bei 100 % (Regel 531). ignore = höchstens alle 6 Stunden melden.
+  -->
+  <rule id="100400" level="10" ignore="21600">
+    <if_sid>530</if_sid>
+    <match>ossec: output: 'df -P': /dev/</match>
+    <regex type="pcre2">\s9[0-9]%\s</regex>
+    <description>Festplatte über 90 % belegt – Speicherdauer prüfen oder aufräumen</description>
+  </rule>
+
+</group>
+
+<!--
   Schritt 8: Netzwerk (Suricata) und DNS (AdGuard Home)
 -->
 <group name="local,homelab,network,">

@@ -54,5 +54,5 @@ Offene Punkte, die auf später verschoben sind: [TODO.md](TODO.md)
 | 6 | Shuffle: Alarme anreichern und per Telegram benachrichtigen | [docs/06-shuffle.md](docs/06-shuffle.md) | 📝 vorbereitet |
 | 7 | Active Response: Angreifer-IPs automatisch sperren | [docs/07-active-response.md](docs/07-active-response.md) | 📝 vorbereitet |
 | 8 | Suricata und DNS-Filter (AdGuard Home) | [docs/08-suricata-dns.md](docs/08-suricata-dns.md) | 📝 vorbereitet |
-| 9 | Absichern, Backups, Speicherdauer | – | |
+| 9 | Absichern, Backups, Speicherdauer, Update-Routine | [docs/09-absichern-backup.md](docs/09-absichern-backup.md) | 📝 vorbereitet |
 | 10 | Angriffe simulieren und im SOC nachverfolgen | – | |
