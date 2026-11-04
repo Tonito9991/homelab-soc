@@ -1,0 +1,11 @@
+[Unit]
+Description=Suricata: Regeln aktualisieren und Logs rotieren
+Requires=docker.service
+After=docker.service
+
+[Service]
+Type=oneshot
+# Neue Erkennungsregeln (ET Open) laden; suricata-update lädt sie danach automatisch neu
+ExecStart=/usr/bin/docker exec --user suricata suricata suricata-update -f
+# Logs rotieren (3 Tage, danach gelöscht)
+ExecStart=/usr/bin/docker exec suricata logrotate /etc/logrotate.d/suricata

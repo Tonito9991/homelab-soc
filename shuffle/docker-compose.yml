@@ -1,0 +1,109 @@
+# Shuffle (SOAR) für das Homelab-SOC (Orange Pi 5 Plus, ARM64)
+#
+# Basiert auf github.com/Shuffle/Shuffle (docker-compose.yml, Stand 2026-09), AGPL-3.0.
+# Änderungen gegenüber dem Original:
+#   - ohne "shuffle-security" (Image gibt es nicht für ARM64)
+#   - Datenbank (OpenSearch) mit 1 GB statt 3 GB Heap, Port 9200 NICHT veröffentlicht
+#   - Datenbank als Docker-Volume (kein chown eines Host-Ordners nötig)
+#   - Passwörter und Schlüssel nur aus .env
+#
+# Start:   ./scripts/shuffle-setup.sh   (erster Start)
+#          docker compose up -d         (danach)
+
+name: shuffle
+
+services:
+  frontend:
+    image: ghcr.io/shuffle/shuffle-frontend:${SHUFFLE_VERSION}
+    container_name: shuffle-frontend
+    hostname: shuffle-frontend
+    ports:
+      - "${FRONTEND_PORT}:80"          # http://<IP>:3001
+      - "${FRONTEND_PORT_HTTPS}:443"   # https://<IP>:3443
+    networks:
+      - shuffle
+    environment:
+      - BACKEND_HOSTNAME=${BACKEND_HOSTNAME}
+    restart: unless-stopped
+    depends_on:
+      - backend
+
+  backend:
+    image: ghcr.io/shuffle/shuffle-backend:${SHUFFLE_VERSION}
+    container_name: shuffle-backend
+    hostname: ${BACKEND_HOSTNAME}
+    ports:
+      - "${BACKEND_PORT}:5001"         # API + Webhooks (Wazuh schickt Alarme hierhin)
+    networks:
+      - shuffle
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ./shuffle-apps:/shuffle-apps:z
+      - ./shuffle-files:/shuffle-files:z
+    env_file: .env
+    environment:
+      - SHUFFLE_APP_HOTLOAD_FOLDER=/shuffle-apps
+      - SHUFFLE_FILE_LOCATION=/shuffle-files
+    restart: unless-stopped
+    depends_on:
+      - opensearch
+
+  orborus:
+    image: ghcr.io/shuffle/shuffle-orborus:${SHUFFLE_VERSION}
+    container_name: shuffle-orborus
+    hostname: shuffle-orborus
+    networks:
+      - shuffle
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    environment:
+      - SHUFFLE_APP_SDK_TIMEOUT=300
+      - ENVIRONMENT_NAME=Shuffle
+      - ORG_ID=Shuffle
+      - BASE_URL=http://${OUTER_HOSTNAME}:5001
+      - DOCKER_API_VERSION=1.44
+      - SHUFFLE_STATS_DISABLED=true
+      - SHUFFLE_LOGS_DISABLED=true
+      - SHUFFLE_SWARM_CONFIG=run
+      - CLEANUP=false
+      - SHUFFLE_WORKER_IMAGE=ghcr.io/shuffle/shuffle-worker:${SHUFFLE_VERSION}
+    env_file: .env
+    restart: unless-stopped
+    security_opt:
+      - seccomp:unconfined
+
+  opensearch:
+    image: opensearchproject/opensearch:3.2.0
+    hostname: shuffle-opensearch
+    container_name: shuffle-opensearch
+    environment:
+      - "OPENSEARCH_JAVA_OPTS=-Xms${SHUFFLE_OPENSEARCH_HEAP} -Xmx${SHUFFLE_OPENSEARCH_HEAP}"
+      - bootstrap.memory_lock=true
+      - DISABLE_PERFORMANCE_ANALYZER_AGENT_CLI=true
+      - cluster.initial_master_nodes=shuffle-opensearch
+      - cluster.routing.allocation.disk.threshold_enabled=false
+      - cluster.name=shuffle-cluster
+      - node.name=shuffle-opensearch
+      - node.store.allow_mmap=false
+      - discovery.seed_hosts=shuffle-opensearch
+      - OPENSEARCH_INITIAL_ADMIN_PASSWORD=${SHUFFLE_OPENSEARCH_PASSWORD}
+    ulimits:
+      memlock:
+        soft: -1
+        hard: -1
+      nofile:
+        soft: 65536
+        hard: 65536
+    volumes:
+      - shuffle-database:/usr/share/opensearch/data
+    # Kein "ports:" – die Datenbank ist nur intern für das Backend erreichbar.
+    networks:
+      - shuffle
+    restart: unless-stopped
+
+volumes:
+  shuffle-database:
+
+networks:
+  shuffle:
+    driver: bridge
