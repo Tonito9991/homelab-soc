@@ -16,28 +16,6 @@ außer dort, wo **„auf dem Mac“** steht.
 | 6 | Docker | Wazuh und Shuffle laufen in Containern |
 | 7 | Kernel-Einstellung für Wazuh | Der Wazuh-Indexer startet sonst nicht |
 
-### Wie die Schutzschichten zusammenwirken
-
-Ein Angreifer muss **jede** Schicht überwinden, bevor er an die SOC-Dienste kommt.
-Schicht ① ist der Router (Schritt 9.4), die Schichten ②–④ richtest du hier ein.
-
-```mermaid
-flowchart TB
-    angreifer(["Verbindung von außen"])
-    router["① Router<br/>keine Portweiterleitung, UPnP aus"]
-    ufw["② Firewall ufw<br/>nur benötigte Ports offen"]
-    ssh["③ SSH<br/>nur mit Schlüssel, kein root"]
-    sys["④ System<br/>Sicherheitsupdates · exakte Zeit · dauerhafte Logs"]
-    apps["⑤ Docker → Wazuh, Shuffle, Suricata, AdGuard"]
-
-    angreifer --> router --> ufw --> ssh --> sys --> apps
-
-    classDef layer fill:#ddf4ff,stroke:#0969da,color:#0b1f33
-    classDef core fill:#dafbe1,stroke:#1a7f37,color:#0b2e13
-    class router,ufw,ssh,sys layer
-    class apps core
-```
-
 > 💡 Nach jedem Abschnitt gibt es eine **Prüfung**. Erst weitermachen, wenn sie passt.
 
 ---
@@ -273,24 +251,6 @@ sudo timedatectl set-ntp true
 
 Armbian legt `/var/log` in den RAM („ramlog“), um SD-Karten zu schonen. Bei jedem
 Neustart sind die Logs weg – auf einem SOC-Server wollen wir sie behalten.
-
-```mermaid
-flowchart LR
-    subgraph v["Vorher – Armbian-Standard"]
-        direction TB
-        v1["/var/log"] --> v2["RAM · zram · 50 MB"] --> v3["❌ nach jedem Neustart weg"]
-    end
-    subgraph n["Nachher – Abschnitt 5"]
-        direction TB
-        n1["/var/log + Journal"] --> n2["NVMe-SSD · Journal max. 1 GB"] --> n3["✅ bleibt erhalten<br/>ungewollte Neustarts sichtbar"]
-    end
-    v -- "ramlog aus" --> n
-
-    classDef bad fill:#ffebe9,stroke:#cf222e,color:#3d0a0e
-    classDef ok fill:#dafbe1,stroke:#1a7f37,color:#0b2e13
-    class v3 bad
-    class n3 ok
-```
 
 ```bash
 # Armbian-ramlog abschalten (falls vorhanden)

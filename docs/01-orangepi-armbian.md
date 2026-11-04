@@ -18,30 +18,10 @@ von der **NVMe-SSD** – ohne SD-Karte. Das ist die Basis für den Wazuh-Server.
 
 ## Ablauf im Überblick
 
-```mermaid
-flowchart LR
-    subgraph p1["① Am Mac/PC"]
-        direction TB
-        a1["Image laden<br/>Debian 13 · Minimal · current"] --> a2["mit balenaEtcher<br/>auf die SD-Karte"]
-    end
-    subgraph p2["② Orange Pi startet von SD"]
-        direction TB
-        b1["SD rein, Strom an"] --> b2["SSH-Login<br/>Ersteinrichtung"] --> b3["Prüfen: lsblk, ip -br a<br/>SSD + Netzwerk da?"]
-    end
-    subgraph p3["③ Umzug auf die SSD"]
-        direction TB
-        c1["armbian-install<br/>install → nvme0n1 → mtd"] --> c2["poweroff<br/>SD-Karte raus"] --> c3["startet jetzt<br/>von der SSD"]
-    end
-    subgraph p4["④ Feinschliff"]
-        direction TB
-        d1["Updates"] --> d2["Hostname<br/>soc-orangepi"] --> d3["feste IP"]
-    end
-    p1 --> p2 --> p3 --> p4
-
-    classDef step fill:#ddf4ff,stroke:#0969da,color:#0b1f33
-    classDef key fill:#fff8c5,stroke:#9a6700,color:#3b2300
-    class a1,a2,b1,b2,b3,c2,c3,d1,d2,d3 step
-    class c1 key
+```
+Mac/PC: Image auf SD-Karte  →  Orange Pi von SD starten  →  Ersteinrichtung
+   →  armbian-install: System auf NVMe, Bootloader in SPI  →  SD raus, neu starten
+   →  Updates, Hostname, feste IP
 ```
 
 ## 1. Image wählen und auf die SD-Karte schreiben
@@ -266,19 +246,6 @@ Harmlos. apt lädt danach automatisch die vollständige Paketliste.
 Ein Update löst **nie** selbst einen Neustart aus. Passiert es (z. B. beim Entpacken von
 `armbian-firmware`, wenn viel auf die SSD geschrieben wird), ist fast immer die
 **Stromversorgung** zu schwach: CPU + NVMe unter Last ziehen kurzzeitig viel Strom.
-
-```mermaid
-flowchart TD
-    start(["Orange Pi startet von selbst neu"]) --> q1{"Passiert es bei hoher Last?<br/>Update, Start der Container"}
-    q1 -- "ja" --> q2{"journalctl -b -1:<br/>Log bricht einfach ab?"}
-    q1 -- "nein, auch im Leerlauf" --> hw["Hardware prüfen:<br/>Kabel, SSD, anderes Netzteil testen"]
-    q2 -- "ja, kein „panic“, kein „thermal“" --> psu["⚡ Netzteil zu schwach<br/>→ 5 V / 4 A USB-C"]
-    q2 -- "„thermal“ / „critical temperature“" --> heat["🌡️ Überhitzung<br/>→ Kühlkörper, Lüfter"]
-    q2 -- "„kernel panic“ / Fehler" --> sw["🐞 Software<br/>→ Kernel „vendor“ testen, Meldung notieren"]
-
-    classDef fix fill:#dafbe1,stroke:#1a7f37,color:#0b2e13
-    class psu,heat,sw,hw fix
-```
 
 1. **Update nicht immer wieder starten** – sind Kernel- oder Bootloader-Pakete
    (`linux-image-…`, `linux-u-boot-…`) betroffen, kann ein Abbruch das System unstartbar machen.
