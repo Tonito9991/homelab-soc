@@ -18,10 +18,30 @@ von der **NVMe-SSD** – ohne SD-Karte. Das ist die Basis für den Wazuh-Server.
 
 ## Ablauf im Überblick
 
-```
-Mac/PC: Image auf SD-Karte  →  Orange Pi von SD starten  →  Ersteinrichtung
-   →  armbian-install: System auf NVMe, Bootloader in SPI  →  SD raus, neu starten
-   →  Updates, Hostname, feste IP
+```mermaid
+flowchart LR
+    subgraph p1["① Am Mac/PC"]
+        direction TB
+        a1["Image laden<br/>Debian 13 · Minimal · current"] --> a2["mit balenaEtcher<br/>auf die SD-Karte"]
+    end
+    subgraph p2["② Orange Pi startet von SD"]
+        direction TB
+        b1["SD rein, Strom an"] --> b2["SSH-Login<br/>Ersteinrichtung"] --> b3["Prüfen: lsblk, ip -br a<br/>SSD + Netzwerk da?"]
+    end
+    subgraph p3["③ Umzug auf die SSD"]
+        direction TB
+        c1["armbian-install<br/>install → nvme0n1 → mtd"] --> c2["poweroff<br/>SD-Karte raus"] --> c3["startet jetzt<br/>von der SSD"]
+    end
+    subgraph p4["④ Feinschliff"]
+        direction TB
+        d1["Updates"] --> d2["Hostname<br/>soc-orangepi"] --> d3["feste IP"]
+    end
+    p1 --> p2 --> p3 --> p4
+
+    classDef step fill:#ddf4ff,stroke:#0969da,color:#0b1f33
+    classDef key fill:#fff8c5,stroke:#9a6700,color:#3b2300
+    class a1,a2,b1,b2,b3,c2,c3,d1,d2,d3 step
+    class c1 key
 ```
 
 ## 1. Image wählen und auf die SD-Karte schreiben
@@ -128,6 +148,34 @@ Der Installer (Armbian 26.x) fragt in dieser Reihenfolge:
 Orange Pi künftig **ohne SD-Karte** von der SSD. (`sd` würde den Bootloader auf der
 SD-Karte lassen – die Karte müsste dann für immer drinbleiben.)
 
+**Was dabei mit den drei Speichern des Orange Pi passiert:**
+
+```mermaid
+flowchart LR
+    subgraph vorher["Während der Installation"]
+        direction TB
+        spi1["SPI-Flash (16 MB) · mtdblock0<br/>Bootloader vom Hersteller"]
+        sd1["microSD · mmcblk1<br/>✅ Armbian läuft hier"]
+        nvme1["NVMe-SSD (1,8 TB) · nvme0n1<br/>altes System – wird überschrieben"]
+        spi1 -- "startet" --> sd1
+    end
+    subgraph nachher["Nach armbian-install mit „mtd“"]
+        direction TB
+        spi2["SPI-Flash · mtdblock0<br/>neuer Armbian-Bootloader"]
+        nvme2["NVMe-SSD · nvme0n1p1<br/>✅ Armbian läuft hier"]
+        sd2["microSD<br/>nicht mehr nötig"]
+        spi2 -- "startet" --> nvme2
+    end
+    vorher -- "armbian-install" --> nachher
+
+    classDef run fill:#dafbe1,stroke:#1a7f37,color:#0b2e13
+    classDef boot fill:#ddf4ff,stroke:#0969da,color:#0b1f33
+    classDef off fill:#f6f8fa,stroke:#8c959f,color:#57606a,stroke-dasharray:4 3
+    class sd1,nvme2 run
+    class spi1,spi2 boot
+    class nvme1,sd2 off
+```
+
 Wenn der Installer fertig ist:
 
 ```bash
@@ -218,6 +266,19 @@ Harmlos. apt lädt danach automatisch die vollständige Paketliste.
 Ein Update löst **nie** selbst einen Neustart aus. Passiert es (z. B. beim Entpacken von
 `armbian-firmware`, wenn viel auf die SSD geschrieben wird), ist fast immer die
 **Stromversorgung** zu schwach: CPU + NVMe unter Last ziehen kurzzeitig viel Strom.
+
+```mermaid
+flowchart TD
+    start(["Orange Pi startet von selbst neu"]) --> q1{"Passiert es bei hoher Last?<br/>Update, Start der Container"}
+    q1 -- "ja" --> q2{"journalctl -b -1:<br/>Log bricht einfach ab?"}
+    q1 -- "nein, auch im Leerlauf" --> hw["Hardware prüfen:<br/>Kabel, SSD, anderes Netzteil testen"]
+    q2 -- "ja, kein „panic“, kein „thermal“" --> psu["⚡ Netzteil zu schwach<br/>→ 5 V / 4 A USB-C"]
+    q2 -- "„thermal“ / „critical temperature“" --> heat["🌡️ Überhitzung<br/>→ Kühlkörper, Lüfter"]
+    q2 -- "„kernel panic“ / Fehler" --> sw["🐞 Software<br/>→ Kernel „vendor“ testen, Meldung notieren"]
+
+    classDef fix fill:#dafbe1,stroke:#1a7f37,color:#0b2e13
+    class psu,heat,sw,hw fix
+```
 
 1. **Update nicht immer wieder starten** – sind Kernel- oder Bootloader-Pakete
    (`linux-image-…`, `linux-u-boot-…`) betroffen, kann ein Abbruch das System unstartbar machen.

@@ -16,6 +16,28 @@ außer dort, wo **„auf dem Mac“** steht.
 | 6 | Docker | Wazuh und Shuffle laufen in Containern |
 | 7 | Kernel-Einstellung für Wazuh | Der Wazuh-Indexer startet sonst nicht |
 
+### Wie die Schutzschichten zusammenwirken
+
+Ein Angreifer muss **jede** Schicht überwinden, bevor er an die SOC-Dienste kommt.
+Schicht ① ist der Router (Schritt 9.4), die Schichten ②–④ richtest du hier ein.
+
+```mermaid
+flowchart TB
+    angreifer(["Verbindung von außen"])
+    router["① Router<br/>keine Portweiterleitung, UPnP aus"]
+    ufw["② Firewall ufw<br/>nur benötigte Ports offen"]
+    ssh["③ SSH<br/>nur mit Schlüssel, kein root"]
+    sys["④ System<br/>Sicherheitsupdates · exakte Zeit · dauerhafte Logs"]
+    apps["⑤ Docker → Wazuh, Shuffle, Suricata, AdGuard"]
+
+    angreifer --> router --> ufw --> ssh --> sys --> apps
+
+    classDef layer fill:#ddf4ff,stroke:#0969da,color:#0b1f33
+    classDef core fill:#dafbe1,stroke:#1a7f37,color:#0b2e13
+    class router,ufw,ssh,sys layer
+    class apps core
+```
+
 > 💡 Nach jedem Abschnitt gibt es eine **Prüfung**. Erst weitermachen, wenn sie passt.
 
 ---
@@ -41,6 +63,21 @@ Ein SSH-Schlüssel besteht aus zwei Teilen:
 
 Beim Login beweist der Mac mit dem privaten Schlüssel, dass er der Richtige ist.
 Ein Passwort wird nicht mehr übertragen und kann nicht erraten werden.
+
+```mermaid
+sequenceDiagram
+    participant M as 🖥️ Mac
+    participant O as 🛡️ Orange Pi
+    Note over M: ssh-keygen erzeugt ein Paar:<br/>privater Schlüssel (bleibt hier)<br/>öffentlicher Schlüssel (.pub)
+    M->>O: ssh-copy-id: öffentlichen Schlüssel ablegen<br/>(einmalig mit Passwort)
+    Note over O: ~/.ssh/authorized_keys
+    Note over M,O: Bei jedem Login danach:
+    M->>O: „Ich bin sonny“
+    O->>M: „Beweise es: unterschreibe diese Daten“
+    M->>O: Unterschrift mit dem privaten Schlüssel
+    Note over O: prüft die Unterschrift<br/>mit dem öffentlichen Schlüssel
+    O-->>M: ✅ eingeloggt – kein Passwort übertragen
+```
 
 ### 1.1 Schlüssel erstellen (auf dem Mac)
 
@@ -168,6 +205,26 @@ Danach in einem neuen Mac-Terminal prüfen, dass der SSH-Login weiter klappt.
 > Deshalb legen wir in Schritt 3 genau fest, welche Container-Ports nach außen gehen
 > (z. B. wird die Wazuh-Datenbank auf Port 9200 **nicht** veröffentlicht).
 
+```mermaid
+flowchart LR
+    req(["Verbindung aus dem Heimnetz"]) --> ziel{"Wohin?"}
+    ziel -- "Dienst direkt auf dem Orange Pi<br/>z. B. SSH :22" --> ufw["ufw prüft die Regeln"]
+    ufw -- "erlaubt" --> sshd["✅ sshd"]
+    ufw -- "nicht erlaubt" --> drop["⛔ blockiert"]
+    ziel -- "veröffentlichter Docker-Port<br/>z. B. Dashboard :443" --> nat["Docker-Weiterleitung<br/>⚠️ läuft an ufw vorbei"]
+    nat --> cont["Container"]
+
+    classDef ok fill:#dafbe1,stroke:#1a7f37,color:#0b2e13
+    classDef bad fill:#ffebe9,stroke:#cf222e,color:#3d0a0e
+    classDef warn fill:#fff8c5,stroke:#9a6700,color:#3b2300
+    class sshd,cont ok
+    class drop bad
+    class nat warn
+```
+
+Für Docker-Dienste gilt deshalb: Nicht benötigte Ports gar nicht erst in der
+`docker-compose.yml` veröffentlichen – eine ufw-Regel würde sie nicht schützen.
+
 ---
 
 ## 3. Automatische Sicherheitsupdates
@@ -216,6 +273,24 @@ sudo timedatectl set-ntp true
 
 Armbian legt `/var/log` in den RAM („ramlog“), um SD-Karten zu schonen. Bei jedem
 Neustart sind die Logs weg – auf einem SOC-Server wollen wir sie behalten.
+
+```mermaid
+flowchart LR
+    subgraph v["Vorher – Armbian-Standard"]
+        direction TB
+        v1["/var/log"] --> v2["RAM · zram · 50 MB"] --> v3["❌ nach jedem Neustart weg"]
+    end
+    subgraph n["Nachher – Abschnitt 5"]
+        direction TB
+        n1["/var/log + Journal"] --> n2["NVMe-SSD · Journal max. 1 GB"] --> n3["✅ bleibt erhalten<br/>ungewollte Neustarts sichtbar"]
+    end
+    v -- "ramlog aus" --> n
+
+    classDef bad fill:#ffebe9,stroke:#cf222e,color:#3d0a0e
+    classDef ok fill:#dafbe1,stroke:#1a7f37,color:#0b2e13
+    class v3 bad
+    class n3 ok
+```
 
 ```bash
 # Armbian-ramlog abschalten (falls vorhanden)
