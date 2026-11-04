@@ -128,6 +128,34 @@ Der Installer (Armbian 26.x) fragt in dieser Reihenfolge:
 Orange Pi künftig **ohne SD-Karte** von der SSD. (`sd` würde den Bootloader auf der
 SD-Karte lassen – die Karte müsste dann für immer drinbleiben.)
 
+**Was dabei mit den drei Speichern des Orange Pi passiert:**
+
+```mermaid
+flowchart LR
+    subgraph vorher["Während der Installation"]
+        direction TB
+        spi1["SPI-Flash (16 MB) · mtdblock0<br/>Bootloader vom Hersteller"]
+        sd1["microSD · mmcblk1<br/>✅ Armbian läuft hier"]
+        nvme1["NVMe-SSD (1,8 TB) · nvme0n1<br/>altes System – wird überschrieben"]
+        spi1 -- "startet" --> sd1
+    end
+    subgraph nachher["Nach armbian-install mit „mtd“"]
+        direction TB
+        spi2["SPI-Flash · mtdblock0<br/>neuer Armbian-Bootloader"]
+        nvme2["NVMe-SSD · nvme0n1p1<br/>✅ Armbian läuft hier"]
+        sd2["microSD<br/>nicht mehr nötig"]
+        spi2 -- "startet" --> nvme2
+    end
+    vorher -- "armbian-install" --> nachher
+
+    classDef run fill:#dafbe1,stroke:#1a7f37,color:#0b2e13
+    classDef boot fill:#ddf4ff,stroke:#0969da,color:#0b1f33
+    classDef off fill:#f6f8fa,stroke:#8c959f,color:#57606a,stroke-dasharray:4 3
+    class sd1,nvme2 run
+    class spi1,spi2 boot
+    class nvme1,sd2 off
+```
+
 Wenn der Installer fertig ist:
 
 ```bash
