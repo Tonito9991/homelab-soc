@@ -55,4 +55,29 @@ Offene Punkte, die auf später verschoben sind: [TODO.md](TODO.md)
 | 7 | Active Response: Angreifer-IPs automatisch sperren | [docs/07-active-response.md](docs/07-active-response.md) | 📝 vorbereitet |
 | 8 | Suricata und DNS-Filter (AdGuard Home) | [docs/08-suricata-dns.md](docs/08-suricata-dns.md) | 📝 vorbereitet |
 | 9 | Absichern, Backups, Speicherdauer, Update-Routine | [docs/09-absichern-backup.md](docs/09-absichern-backup.md) | 📝 vorbereitet |
-| 10 | Angriffe simulieren und im SOC nachverfolgen | – | |
+| 10 | Angriffe simulieren (Atomic Red Team), untersuchen, Incident-Bericht, Erkennungslücken schließen | [docs/10-angriffe-simulieren.md](docs/10-angriffe-simulieren.md) | 📝 vorbereitet |
+
+Legende: ✅ erledigt · ⏳ in Arbeit · 📝 Anleitung und Konfiguration vorbereitet, noch nicht auf dem Orange Pi getestet
+
+### Reihenfolge, sobald das neue Netzteil da ist
+
+1. Notlösung aus [TODO.md](TODO.md) nicht mehr nötig – Orange Pi mit 5 V / 4 A starten
+2. `cd ~/homelab-soc && git pull`
+3. Wazuh: `cd wazuh && ./scripts/apply-config.sh` → Dashboard prüfen ([Schritt 3](docs/03-wazuh.md))
+4. Dann die Schritte 4 → 10 der Reihe nach
+
+## Repo-Struktur
+
+```
+docs/                Anleitungen (Schritt 2a–10), Vorlagen, Incident-Berichte
+wazuh/               SIEM/XDR: docker-compose, Konfiguration, eigene Regeln, Agent-Gruppen, Scripts
+shuffle/             SOAR: docker-compose, Setup-Script
+suricata/            Netzwerk-IDS: docker-compose, Wartungs-Timer
+adguard/             DNS-Filter: docker-compose
+scripts/backup.sh    Backup des SOC-Servers
+TODO.md              offene Punkte
+```
+
+Geheimnisse (Passwörter, Zertifikate, Webhook-URLs) stehen nur in den `.env`-Dateien auf
+dem Orange Pi und sind per `.gitignore` vom Repo ausgeschlossen.
+
