@@ -41,6 +41,33 @@ wazuh/agent-groups/
 └── windows/agent.conf    Sysmon, PowerShell, Microsoft Defender
 ```
 
+### Was bei der Anmeldung passiert
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant A as 💻 Agent (z. B. acer-lab)
+    participant M as 🛡️ Manager (Orange Pi)
+
+    Note over A,M: Einmalig – Anmeldung über Port 1515
+    A->>M: Anmeldung: Name + Gruppe (+ Anmelde-Passwort, Schritt 9)
+    Note right of M: prüft: Gruppe vorhanden? Name frei?<br/>✅ trägt den Agent in client.keys ein<br/>❌ sonst „Invalid group“ bzw. „Name vergeben“
+    M-->>A: persönlicher Schlüssel
+
+    Note over A,M: Dauerhaft – Port 1514, verschlüsselt mit diesem Schlüssel
+    A->>M: Logs, Ereignisse, Software-Inventar
+    M->>A: Gruppen-Konfiguration (agent.conf) – nach jeder Änderung
+    M->>A: Befehle, z. B. „IP sperren“ (Active Response, Schritt 7)
+```
+
+Daraus folgt:
+
+- **Gruppen zuerst anlegen** ([4.1](#41-gruppen-im-manager-anlegen-orange-pi)) – sonst lehnt der Manager die Anmeldung mit „Invalid group“ ab.
+- **Port 1515** wird nur bei der ersten Anmeldung gebraucht, danach läuft alles über **1514**.
+- Die Registrierung aller Agents steht in **`client.keys`** im Manager. Deshalb gehört sie ins
+  Backup ([Schritt 9](09-absichern-backup.md)) – ohne sie müssten sich alle Agents neu anmelden.
+- Änderungen an einer Gruppen-`agent.conf` kommen **automatisch** bei allen Agents der Gruppe an.
+
 > **Versionen:** Agent und Manager müssen zusammenpassen. Der Agent darf **nicht neuer**
 > sein als der Manager (4.14.8). Deshalb wird überall genau `4.14.8` installiert und
 > gegen automatische Upgrades gesperrt.
